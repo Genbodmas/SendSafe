@@ -1,0 +1,205 @@
+﻿@{
+    ViewData["Title"] = "SendSafe";
+}
+
+<link rel="stylesheet" href="~/css/vault.css" asp-append-version="true" />
+
+<div class="container ss-page">
+    <div class="ss-hero">
+        <div class="ss-hero-badge">Private file transfer</div>
+        <h1>Send files securely in real time</h1>
+        <p>
+            Send files with a secure private link. Choose how long the link stays active,
+            control how many times it can be opened, and share it by link or QR code.
+        </p>
+    </div>
+
+    <div class="row g-3 ss-grid">
+        <div class="col-lg-7">
+            <div class="ss-card">
+                <div class="ss-card-header">
+                    <h3>Send a file</h3>
+                    <p>Pick a file, choose your sharing options, and send it securely.</p>
+                </div>
+
+                <div class="ss-card-body">
+                    <div id="senderMainPanel">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label ss-label">Select file</label>
+                                <input type="file" class="form-control ss-input" id="fileInput" />
+                            </div>
+
+                            <div class="col-sm-6">
+                                <label class="form-label ss-label">Link expiry in minutes</label>
+                                <input type="number" class="form-control ss-input" id="expiryMinutes" value="15" min="1" max="1440" />
+                            </div>
+
+                            <div class="col-sm-6">
+                                <label class="form-label ss-label">Maximum downloads</label>
+                                <input type="number" class="form-control ss-input" id="maxDownloads" value="1" min="1" max="100" />
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label ss-label">Receiver email restriction</label>
+                                <input type="email" class="form-control ss-input" id="allowedReceiverEmail" placeholder="Optional" />
+                            </div>
+                        </div>
+
+                        <div class="ss-actions mt-3">
+                            <button class="btn ss-btn-primary" id="btnCreateLink" type="button">Prepare Secure Link</button>
+                            <button class="btn ss-btn-secondary" id="btnResetSession" type="button">Send Another File</button>
+                        </div>
+
+                        <div class="ss-note mt-3">
+                            Only share this link with the person you want to receive the file.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="ss-card" id="resultSection" style="display:none;">
+                <div class="ss-card-header">
+                    <h3>Secure link ready</h3>
+                    <p>Share the link, show the QR code, and follow the transfer live.</p>
+                </div>
+
+                <div class="ss-card-body">
+                    <div class="ss-status-list mb-3">
+                        <div class="ss-status-item">
+                            <div class="ss-status-label">Session</div>
+                            <div class="ss-status-value" id="signalStatus">Waiting to start...</div>
+                        </div>
+
+                        <div class="ss-status-item">
+                            <div class="ss-status-label">Transfer</div>
+                            <div class="ss-status-value" id="transferStatus">Idle</div>
+                        </div>
+                    </div>
+
+                    <div class="ss-progress-wrap mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-semibold">Progress</span>
+                            <span class="ss-muted">Live</span>
+                        </div>
+                        <div class="progress ss-progress">
+                            <div id="progressBar" class="progress-bar progress-bar-striped" role="progressbar" style="width: 0%;">
+                                0%
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ss-result-box">
+                        <dl class="ss-kv">
+                            <dt>Session ID</dt>
+                            <dd id="sessionIdText"></dd>
+
+                            <dt>Transfer ID</dt>
+                            <dd id="transferIdText"></dd>
+
+                            <dt>Link expires in</dt>
+                            <dd id="expiryCountdown">Waiting...</dd>
+
+                            <dt>Download usage</dt>
+                            <dd id="downloadUsageText">0 / 0</dd>
+                        </dl>
+
+                        <div class="mt-3">
+                            <label class="form-label ss-label">Secure link</label>
+                            <textarea id="secureLinkText" class="form-control ss-textarea" rows="3" readonly></textarea>
+                        </div>
+
+                        <div class="ss-actions mt-3">
+                            <button class="btn ss-btn-success" id="btnCopyLink" type="button">Copy Link</button>
+                            <button class="btn ss-btn-secondary" id="btnGenerateQr" type="button">Show QR</button>
+                            <button class="btn ss-btn-secondary" id="btnExportQr" type="button">Export QR</button>
+                        </div>
+
+                        <div class="mt-3">
+                            <div id="qrWrap" style="display:none;">
+                                <div class="ss-qr-box">
+                                    <img id="qrImage" alt="QR Code" style="max-width:180px;width:100%;" />
+                                </div>
+                            </div>
+
+                            <div id="qrEmptyState" class="ss-muted">
+                                QR code will appear here after you click <strong>Show QR</strong>.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ss-card">
+                <div class="ss-card-header">
+                    <h3>How this works</h3>
+                    <p>A simple and secure way to share your file.</p>
+                </div>
+
+                <div class="ss-card-body">
+                    <div class="ss-info-grid">
+                        <div class="ss-info-item">
+                            <div class="ss-info-label">1</div>
+                            <div class="ss-info-value">Choose your file and set your sharing rules.</div>
+                        </div>
+
+                        <div class="ss-info-item">
+                            <div class="ss-info-label">2</div>
+                            <div class="ss-info-value">Share the secure link or QR code with your receiver.</div>
+                        </div>
+
+                        <div class="ss-info-item">
+                            <div class="ss-info-label">3</div>
+                            <div class="ss-info-value">Track the transfer live until the file is received.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="senderCompleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content ss-complete-modal">
+            <div class="modal-body text-center p-4">
+                <div class="ss-ack-icon mx-auto">✓</div>
+                <h4 class="mt-3 mb-2">File delivered securely</h4>
+                <p class="ss-muted mb-3">
+                    Your recipient has downloaded the file successfully.
+                    This secure transfer is now complete.
+                </p>
+
+                <div class="ss-ack-meta text-start mb-3">
+                    <div class="ss-ack-meta-item">
+                        <div class="ss-ack-meta-label">Session ID</div>
+                        <div class="ss-ack-meta-value" id="senderAckSessionId">N/A</div>
+                    </div>
+
+                    <div class="ss-ack-meta-item">
+                        <div class="ss-ack-meta-label">Download usage</div>
+                        <div class="ss-ack-meta-value" id="senderAckDownloadUsage">0 / 0</div>
+                    </div>
+                </div>
+
+                <button class="btn ss-btn-primary w-100" id="btnCreateOwnAfterSend" type="button" data-bs-dismiss="modal">
+                    Send Another File
+                </button>
+
+                <p class="ss-muted mt-3 mb-0">
+                    Create and share a new secure file session in seconds.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/microsoft-signalr/signalr.min.js"></script>
+    <script src="~/js/notify.js" asp-append-version="true"></script>
+    <script src="~/js/crypto.js" asp-append-version="true"></script>
+    <script src="~/js/webrtc.js" asp-append-version="true"></script>
+    <script src="~/js/vault-upload.js" asp-append-version="true"></script>
+}

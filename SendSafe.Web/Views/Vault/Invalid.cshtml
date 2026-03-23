@@ -1,0 +1,32 @@
+﻿@{
+    ViewData["Title"] = "Invalid Link";
+    var message = ViewBag.Message as string ?? "This secure link is no longer valid.";
+}
+
+<link rel="stylesheet" href="~/css/vault.css" asp-append-version="true" />
+
+<div class="container ss-invalid-wrap">
+    <div class="row justify-content-center w-100">
+        <div class="col-lg-6">
+            <div class="ss-invalid-card">
+                <div class="ss-invalid-top">
+                    <h2>This link is no longer available</h2>
+                </div>
+
+                <div class="ss-invalid-body">
+                    <p class="text-muted mb-3">
+                        This file link may have expired, reached its download limit, or is no longer active.
+                    </p>
+
+                    <div class="ss-alert mb-4">
+                        @message
+                    </div>
+
+                    <a class="btn ss-btn-primary" asp-controller="Vault" asp-action="Index">
+                        Send a New File
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
